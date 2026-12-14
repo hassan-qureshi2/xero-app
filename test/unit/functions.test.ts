@@ -213,7 +213,15 @@ describe("orders invoiced unpaid", () => {
       store.setSettings(WITH_TERMS);
       store.orders.set(ORDER_ID, placed);
       expect((await thrown(() => invoiceShipped(request(shipment)))).message).toMatch(/no due date/);
+      const failedAt = (ms: number) => ({ ...shipment, $event: { ...shipment.$event, delivery: { attempts: 3, date_first_failed: new Date(Date.now() - ms).toISOString() } } });
+      expect((await thrown(() => invoiceShipped(request(failedAt(50 * 60 * 1000))))).message).toMatch(/no due date/);
       expect(store.documents).toHaveLength(0);
+
+      // An hour after the first failed try: invoiced with the organisation's sales terms, so the function stops failing
+      await invoiceShipped(request(failedAt(61 * 60 * 1000)));
+      expect(store.documents).toMatchObject([{ key: `invoice:${ORDER_ID}` }]);
+      await runStarted();
+      expect(xero.invoices[0]).toMatchObject({ Reference: "1001 / PO PO-4471", DueDate: "2026-11-20" });
     });
 
     it("ships nothing to Xero for other orders, paid ones, draft or canceled shipments", async () => {

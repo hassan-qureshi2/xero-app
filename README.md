@@ -59,7 +59,7 @@ Payments are recorded only on approved invoices. A draft gets its payments when 
 Business customers who pay later, by bank transfer within 30 days for example, check out with a manual payment method under Settings > Payments. Add its ID under **Also invoice unpaid orders paid with these payment methods**, and such orders are invoiced when they are placed, unpaid, instead of when they are paid.
 
 - **Due date.** When the order names one in `$app.wholesale_desk.date_due`, the invoice is due on that day in the organisation's time zone, and never before the invoice's date. Otherwise it gets the organisation's sales payment terms.
-- **Due from the first shipment.** When the order says `$app.wholesale_desk.due_from: "shipment"` and has no due date yet, it isn't invoiced when placed. Wholesale Desk sets its due date when the first shipment is made, and the app invoices it then.
+- **Due from the first shipment.** When the order says `$app.wholesale_desk.due_from: "shipment"` and has no due date yet, it isn't invoiced when placed. Wholesale Desk sets its due date when the first shipment is made, and the app invoices it then. An order that still has no due date an hour later gets the organisation's sales payment terms.
 - **PO number.** When the order names one in `$app.wholesale_desk.po_number`, Xero's Reference holds both: `1001 / PO 4471`.
 - **Payments.** Each payment recorded on the order in Swell, in part or in full, is recorded on the invoice as it arrives, on the account its payment method has under Payments. Leave the terms method without an account under **Payment method exceptions** to reconcile the transfers from the bank feed instead.
 
