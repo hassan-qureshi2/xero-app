@@ -1,3 +1,4 @@
+import { findByKey, invoiceKey } from "./lib/documents";
 import { awaitsShipment } from "./lib/invoice";
 import { claimInvoice } from "./lib/process";
 import { invoicedUnpaid } from "./lib/settings";
@@ -25,6 +26,11 @@ export default async function (req: SwellRequest) {
     }
     const order = (await ctx.swell.get(`/orders/${orderId}`)) as Record<string, any> | null;
     if (!order?.id || order.paid || !invoicedUnpaid(ctx.settings, order) || order.$app?.wholesale_desk?.due_from !== "shipment") {
+      return undefined;
+    }
+    // Only ever creates the invoice: a later shipment, a tracking number say, leaves its record alone (a draft
+    // invoice would otherwise be read again each time)
+    if (await findByKey(ctx.swell, invoiceKey(orderId))) {
       return undefined;
     }
     if (awaitsShipment(order)) {
