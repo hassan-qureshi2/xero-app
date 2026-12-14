@@ -1,3 +1,4 @@
+import { awaitsShipment } from "./lib/invoice";
 import { claimInvoice } from "./lib/process";
 import { invoicedUnpaid } from "./lib/settings";
 import { handleEvent } from "./lib/start";
@@ -14,6 +15,10 @@ export default async function (req: SwellRequest) {
   return handleEvent(req, async (ctx) => {
     // A paid order is invoiced by order.paid
     if (req.data.paid || !invoicedUnpaid(ctx.settings, req.data)) {
+      return undefined;
+    }
+    // Terms counted from the first shipment: invoiced when it ships, with its due date (invoice-shipped)
+    if (awaitsShipment(req.data)) {
       return undefined;
     }
     return claimInvoice(ctx, req.data.id as string, "order.submitted", false);

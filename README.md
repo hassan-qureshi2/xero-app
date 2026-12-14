@@ -28,6 +28,7 @@ Settings are separate for the store's test and live environments, and both start
 | An order becomes paid | An invoice, and a payment for each of the order's payments |
 | A payment of an invoiced order is refunded, in part or in full | A credit note for the invoice's contact, and the refund paid out |
 | An order is placed with a payment method named under **Also invoice unpaid orders paid with these payment methods** | An unpaid invoice, which gets each payment as it arrives |
+| Such an order on terms counted from its first shipment ships | Its unpaid invoice, due on the date the shipment set. Nothing when it's placed |
 | A customer's first order | A contact. Later orders use it again |
 | **Create Xero invoice** on an order, or **Create Xero invoices** on selected orders | An invoice, paid or not |
 
@@ -58,10 +59,11 @@ Payments are recorded only on approved invoices. A draft gets its payments when 
 Business customers who pay later, by bank transfer within 30 days for example, check out with a manual payment method under Settings > Payments. Add its ID under **Also invoice unpaid orders paid with these payment methods**, and such orders are invoiced when they are placed, unpaid, instead of when they are paid.
 
 - **Due date.** When the order names one in `$app.wholesale_desk.date_due`, the invoice is due on that day in the organisation's time zone, and never before the invoice's date. Otherwise it gets the organisation's sales payment terms.
+- **Due from the first shipment.** When the order says `$app.wholesale_desk.due_from: "shipment"` and has no due date yet, it isn't invoiced when placed. Wholesale Desk sets its due date when the first shipment is made, and the app invoices it then.
 - **PO number.** When the order names one in `$app.wholesale_desk.po_number`, Xero's Reference holds both: `1001 / PO 4471`.
 - **Payments.** Each payment recorded on the order in Swell, in part or in full, is recorded on the invoice as it arrives, on the account its payment method has under Payments. Leave the terms method without an account under **Payment method exceptions** to reconcile the transfers from the bank feed instead.
 
-The Wholesale Desk app writes `date_due` and `po_number` on its orders. Any app or integration can write the same two fields to an order; orders without them are invoiced as before.
+The Wholesale Desk app writes `date_due`, `due_from` and `po_number` on its orders. Any app or integration can write the same fields to an order; orders without them are invoiced as before.
 
 ## Drafts and approved invoices
 

@@ -381,6 +381,15 @@ export function readTerms(order: SwellRecord): { dateDue?: string; poNumber?: st
   return { ...(dateDue ? { dateDue } : {}), ...(poNumber ? { poNumber } : {}) };
 }
 
+/**
+ * True while an order's terms count from its first shipment and it has not shipped:
+ * Wholesale Desk writes `due_from: "shipment"` and sets `date_due` when the order ships
+ */
+export function awaitsShipment(order: SwellRecord | undefined): boolean {
+  const terms: SwellRecord = order?.$app?.wholesale_desk || {};
+  return terms.due_from === "shipment" && !readTerms(order as SwellRecord).dateDue;
+}
+
 /** What rules an order out before Xero is asked anything */
 export function checkOrder(order: SwellRecord): void {
   if (order.draft) {

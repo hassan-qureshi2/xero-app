@@ -1,0 +1,36 @@
+import { awaitsShipment } from "./lib/invoice";
+import { claimInvoice } from "./lib/process";
+import { invoicedUnpaid } from "./lib/settings";
+import { handleEvent } from "./lib/start";
+
+export const config: SwellConfig = {
+  description: "Record the Xero invoice for an unpaid order whose payment terms count from its first shipment, when it ships, and start its run",
+  model: {
+    events: ["shipment.created", "shipment.updated"],
+    // A draft or canceled shipment hasn't shipped
+    conditions: { $settings: { connection: { enabled: true } }, draft: { $ne: true }, canceled: { $ne: true } },
+  },
+};
+
+/**
+ * Wholesale Desk can count an order's net days from its first shipment: the order is placed
+ * without a due date (`due_from: "shipment"`), which Wholesale Desk sets on this same event.
+ * Such an order is left alone when placed (invoice-placed) and invoiced here, once it has one
+ */
+export default async function (req: SwellRequest) {
+  return handleEvent(req, async (ctx) => {
+    const orderId = req.data.order_id as string | undefined;
+    if (!orderId || req.data.draft === true || req.data.canceled === true) {
+      return undefined;
+    }
+    const order = (await ctx.swell.get(`/orders/${orderId}`)) as Record<string, any> | null;
+    if (!order?.id || order.paid || !invoicedUnpaid(ctx.settings, order) || order.$app?.wholesale_desk?.due_from !== "shipment") {
+      return undefined;
+    }
+    if (awaitsShipment(order)) {
+      // Thrown, so Swell runs the event again once Wholesale Desk has had its turn
+      throw new Error(`Order ${order.number || orderId} has no due date from its shipment yet`);
+    }
+    return claimInvoice(ctx, orderId, String(req.data.$event?.type || "shipment.created"), false);
+  });
+}

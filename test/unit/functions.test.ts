@@ -3,6 +3,7 @@ import bookPayment from "../../functions/book-payment";
 import creditRefund from "../../functions/credit-refund";
 import invoiceOrder from "../../functions/invoice-order";
 import invoicePlaced from "../../functions/invoice-placed";
+import invoiceShipped from "../../functions/invoice-shipped";
 import ProcessDocuments from "../../functions/process-documents";
 import resolveDocument from "../../functions/resolve-document";
 import sweep from "../../functions/sweep";
@@ -184,6 +185,50 @@ describe("orders invoiced unpaid", () => {
     expect(store.documents[0]).toMatchObject({ booked_amount: 51.75, xero_status: "paid" });
     expect(xero.invoices).toHaveLength(1);
     expect(xero.payments.map((payment) => payment.Amount)).toEqual([20, 31.75]);
+  });
+
+  describe("terms counted from the first shipment", () => {
+    const placed = { ...terms, $app: { wholesale_desk: { terms: true, net_days: 30, due_from: "shipment", po_number: "PO-4471" } } };
+    const shipped = { ...placed, $app: { wholesale_desk: { ...placed.$app.wholesale_desk, date_due: "2026-12-14T10:00:00.000Z" } } };
+    const shipment = { id: "ship-1", order_id: ORDER_ID, $event: { type: "shipment.created" } };
+
+    it("leaves the order alone when placed, and invoices it with its due date when it ships", async () => {
+      store.setSettings(WITH_TERMS);
+      store.orders.set(ORDER_ID, placed);
+      expect(await invoicePlaced(request(placed))).toMatchObject({ skipped: expect.any(String) });
+      expect(store.documents).toHaveLength(0);
+
+      store.orders.set(ORDER_ID, shipped);
+      await invoiceShipped(request(shipment));
+      expect(store.documents).toMatchObject([{ key: `invoice:${ORDER_ID}`, source: "shipment.created" }]);
+      expect(await runStarted()).toMatchObject([{ result: "created" }]);
+      expect(xero.invoices[0]).toMatchObject({ Reference: "1001 / PO PO-4471", DueDate: "2026-12-14" });
+
+      // A later shipment changes nothing
+      expect(await invoiceShipped(request({ ...shipment, id: "ship-2" }))).toMatchObject({ skipped: expect.any(String) });
+      expect(store.documents).toHaveLength(1);
+    });
+
+    it("has Swell run the event again until Wholesale Desk has set the due date", async () => {
+      store.setSettings(WITH_TERMS);
+      store.orders.set(ORDER_ID, placed);
+      expect((await thrown(() => invoiceShipped(request(shipment)))).message).toMatch(/no due date/);
+      expect(store.documents).toHaveLength(0);
+    });
+
+    it("ships nothing to Xero for other orders, paid ones, draft or canceled shipments", async () => {
+      store.setSettings(WITH_TERMS);
+      store.orders.set(ORDER_ID, terms);
+      expect(await invoiceShipped(request(shipment))).toMatchObject({ skipped: expect.any(String) });
+      store.orders.set(ORDER_ID, { ...shipped, paid: true });
+      expect(await invoiceShipped(request(shipment))).toMatchObject({ skipped: expect.any(String) });
+      store.orders.set(ORDER_ID, { ...shipped, billing: { method: "card" } });
+      expect(await invoiceShipped(request(shipment))).toMatchObject({ skipped: expect.any(String) });
+      store.orders.set(ORDER_ID, shipped);
+      expect(await invoiceShipped(request({ ...shipment, draft: true }))).toMatchObject({ skipped: expect.any(String) });
+      expect(await invoiceShipped(request({ ...shipment, canceled: true }))).toMatchObject({ skipped: expect.any(String) });
+      expect(store.documents).toHaveLength(0);
+    });
   });
 });
 
