@@ -121,7 +121,7 @@
           "loading_label": "Starting…",
           "modal": {
             "title": "Create Xero invoices",
-            "description": "Creates an invoice in Xero for each selected order that has none yet, paid or not. An order that already has one gets no second one; a payment that came after its invoice is recorded on it. The results appear under Orders > Xero documents.",
+            "description": "Creates an invoice for each selected order that has none yet, paid or not. For an order that has one, records any payment that came after it. The results appear under Orders > Xero documents.",
             "submit_label": "Create invoices"
           }
         }
@@ -136,10 +136,10 @@
           "label": "Create Xero invoice",
           "function": "process-documents",
           "loading_label": "Creating invoice…",
-          "hint": "Creates the invoice for this order in Xero now. If it has one, records a payment that came after it",
+          "hint": "If the order has one, records any payment that came after it",
           "modal": {
             "title": "Create Xero invoice",
-            "description": "Creates the invoice for this order in Xero now, whether or not the order is paid. If the order already has one, no second one is created; a payment that came after the invoice is recorded on it.",
+            "description": "Creates the invoice whether or not the order is paid. If the order already has one, records any payment that came after it instead.",
             "submit_label": "Create invoice"
           }
         }

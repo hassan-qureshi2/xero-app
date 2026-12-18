@@ -421,7 +421,6 @@
           "label": "Retry",
           "function": "process-documents",
           "loading_label": "Trying again…",
-          "hint": "Tries again to create or finish this document in Xero",
           "conditions": {
             "status": {
               "$in": [
@@ -437,7 +436,6 @@
           "label": "Approve draft",
           "function": "process-documents",
           "loading_label": "Approving…",
-          "hint": "Approves this draft in Xero and records its payments",
           "conditions": {
             "status": "created",
             "xero_status": {
@@ -484,7 +482,7 @@
           },
           "modal": {
             "title": "Mark as resolved",
-            "description": "Use this after you created the document in Xero by hand, or decided that none is needed. The app will not create it and stops listing it under Needs attention.",
+            "description": "For a document you created in Xero by hand, or that is not needed. The app will not create it and stops listing it under Needs attention.",
             "submit_label": "Mark as resolved",
             "fields": [
               {

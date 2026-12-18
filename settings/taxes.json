@@ -20,7 +20,7 @@
           "id": "tax_rate",
           "label": "Xero tax rate",
           "type": "short_text",
-          "description": "The tax rate's name in Xero, or its tax type.",
+          "description": "Its name or tax type in Xero",
           "required": true,
           "placeholder": "For example: Zero Rated Income"
         }
@@ -30,7 +30,7 @@
       "id": "sales_tax_account",
       "label": "Account for sales tax (US organisations)",
       "type": "short_text",
-      "description": "US organisations only: the code or name of the Xero account that the order's sales tax line is posted to, usually a liability account for sales tax payable.",
+      "description": "Its code or name in Xero, usually a liability account for sales tax payable",
       "placeholder": "For example: Sales Tax Payable",
       "admin_span": 2
     }
